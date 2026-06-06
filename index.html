@@ -959,3 +959,858 @@ document.getElementById('chat-input').addEventListener('input', function() {
 </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SportCoach — Échauffement & Récupération</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --surface3: #22223a;
+  --accent: #7c6dfa;
+  --accent2: #fa6d8a;
+  --accent3: #6dfabc;
+  --text: #f0eff8;
+  --text2: #9896b0;
+  --text3: #5a5870;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(124,109,250,0.3);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+body::before { content:''; position:fixed; inset:0; background-image: linear-gradient(rgba(124,109,250,0.03) 1px,transparent 1px), linear-gradient(90deg,rgba(124,109,250,0.03) 1px,transparent 1px); background-size:60px 60px; pointer-events:none; z-index:0; }
+.orb { position:fixed; border-radius:50%; filter:blur(80px); pointer-events:none; z-index:0; opacity:0.15; }
+.orb1 { width:500px; height:500px; background:var(--accent); top:-200px; left:-100px; }
+.orb2 { width:400px; height:400px; background:var(--accent2); bottom:-150px; right:-100px; }
+.container { max-width:960px; margin:0 auto; padding:0 20px 60px; position:relative; z-index:1; }
+
+header { padding:28px 0 20px; border-bottom:1px solid var(--border); margin-bottom:32px; }
+.header-inner { display:flex; align-items:center; gap:14px; }
+.logo-mark { width:42px; height:42px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.logo-text { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; letter-spacing:-0.5px; }
+.logo-text span { color:var(--accent); }
+.header-tagline { margin-left:auto; font-size:12px; color:var(--text3); text-align:right; line-height:1.4; }
+
+.nav-tabs { display:flex; gap:4px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:5px; margin-bottom:32px; }
+.nav-tab { flex:1; padding:11px 16px; border-radius:12px; border:none; background:transparent; color:var(--text2); font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:7px; }
+.nav-tab:hover { color:var(--text); background:var(--surface2); }
+.nav-tab.active { background:var(--accent); color:white; }
+
+.page { display:none; }
+.page.active { display:block; animation:fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+/* WIZARD */
+.wizard { display:flex; flex-direction:column; gap:24px; }
+.step-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; }
+.step-header { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+.step-num { width:28px; height:28px; background:var(--surface3); border-radius:8px; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--accent); flex-shrink:0; }
+.step-title { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; }
+
+.chips-grid { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { padding:8px 16px; border-radius:100px; border:1px solid var(--border); background:var(--surface2); color:var(--text2); font-size:13px; font-weight:500; cursor:pointer; transition:all 0.15s; user-select:none; }
+.chip:hover { border-color:var(--accent); color:var(--text); }
+.chip.selected { background:rgba(124,109,250,0.15); border-color:var(--accent); color:var(--accent); }
+
+.profile-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:0; }
+@media(max-width:500px){.profile-row{grid-template-columns:1fr;}}
+.field-group label { display:block; font-size:12px; color:var(--text3); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px; }
+input[type="number"], input[type="text"], textarea { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; padding:10px 14px; outline:none; transition:border-color 0.2s; }
+input:focus, textarea:focus { border-color:var(--accent); }
+input::placeholder, textarea::placeholder { color:var(--text3); }
+
+.sw-row { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.sw { position:relative; width:44px; height:24px; flex-shrink:0; }
+.sw input { opacity:0; width:0; height:0; }
+.sw-track { position:absolute; inset:0; background:var(--surface3); border-radius:24px; cursor:pointer; transition:background 0.2s; }
+.sw-track:before { content:''; position:absolute; width:18px; height:18px; left:3px; top:3px; background:var(--text2); border-radius:50%; transition:all 0.2s; }
+.sw input:checked + .sw-track { background:rgba(124,109,250,0.3); }
+.sw input:checked + .sw-track:before { transform:translateX(20px); background:var(--accent); }
+.sw-label { font-size:14px; color:var(--text2); }
+.inj-detail { display:none; margin-top:4px; }
+.inj-detail.show { display:block; animation:fadeIn 0.2s ease; }
+
+.generate-btn { width:100%; padding:15px; background:linear-gradient(135deg,var(--accent),#9c8dff); border:none; border-radius:var(--radius); color:white; font-family:'Syne',sans-serif; font-size:16px; font-weight:700; cursor:pointer; letter-spacing:0.02em; transition:opacity 0.2s, transform 0.15s; display:flex; align-items:center; justify-content:center; gap:10px; }
+.generate-btn:hover { opacity:0.9; transform:translateY(-1px); }
+
+/* RESULT */
+.result-header { display:flex; align-items:flex-start; gap:12px; margin-bottom:20px; }
+.result-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; }
+.result-meta { font-size:13px; color:var(--text3); margin-top:3px; }
+.duration-badge { margin-left:auto; padding:6px 14px; background:rgba(124,109,250,0.15); border:1px solid var(--border2); border-radius:100px; font-size:13px; color:var(--accent); font-weight:500; white-space:nowrap; flex-shrink:0; }
+.sections-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-bottom:20px; }
+.section-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; }
+.section-card.injury-card { border-color:rgba(250,109,138,0.3); }
+.section-card.recovery-card { border-color:rgba(109,250,188,0.3); }
+.section-name { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; margin-bottom:14px; }
+.ex-item { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+.ex-item:last-child { border-bottom:none; }
+.ex-idx { width:22px; height:22px; background:var(--surface3); border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:var(--accent); flex-shrink:0; margin-top:1px; }
+.ex-name { font-size:13px; font-weight:500; }
+.ex-dur { font-size:11px; color:var(--accent); margin-left:6px; }
+.ex-desc { font-size:12px; color:var(--text2); margin-top:3px; line-height:1.5; }
+.tip-box { background:rgba(109,250,188,0.07); border:1px solid rgba(109,250,188,0.2); border-radius:var(--radius-sm); padding:14px 16px; font-size:13px; color:var(--text2); line-height:1.6; }
+.tip-box strong { color:var(--accent3); }
+.disclaimer-txt { font-size:11px; color:var(--text3); margin-top:12px; line-height:1.6; }
+.reset-btn { margin-top:20px; padding:10px 22px; background:transparent; border:1px solid var(--border); border-radius:var(--radius-sm); color:var(--text2); font-family:'DM Sans',sans-serif; font-size:13px; cursor:pointer; transition:all 0.15s; }
+.reset-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+/* CHAT */
+.chat-wrapper { display:flex; flex-direction:column; height:calc(100vh - 260px); min-height:520px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.chat-top { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+.coach-avatar { width:38px; height:38px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.coach-name { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; }
+.coach-status { font-size:12px; color:var(--accent3); display:flex; align-items:center; gap:5px; }
+.status-dot { width:7px; height:7px; border-radius:50%; background:var(--accent3); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+.chat-messages { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:14px; scroll-behavior:smooth; }
+.chat-messages::-webkit-scrollbar { width:4px; }
+.chat-messages::-webkit-scrollbar-thumb { background:var(--surface3); border-radius:4px; }
+.msg { display:flex; gap:10px; max-width:82%; animation:msgIn 0.2s ease; }
+@keyframes msgIn { from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:none;} }
+.msg.user { flex-direction:row-reverse; align-self:flex-end; }
+.msg.coach { align-self:flex-start; }
+.msg-av { width:32px; height:32px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:14px; }
+.msg.coach .msg-av { background:linear-gradient(135deg,var(--accent),var(--accent2)); }
+.msg.user .msg-av { background:var(--surface3); }
+.msg-bubble { padding:12px 16px; border-radius:16px; font-size:14px; line-height:1.65; }
+.msg.coach .msg-bubble { background:var(--surface2); border:1px solid var(--border); border-bottom-left-radius:4px; }
+.msg.user .msg-bubble { background:rgba(124,109,250,0.2); border:1px solid var(--border2); border-bottom-right-radius:4px; }
+.msg-time { font-size:10px; color:var(--text3); margin-top:4px; }
+.msg.coach .msg-time { text-align:left; }
+.msg.user .msg-time { text-align:right; }
+.typing-indicator { display:flex; gap:4px; padding:4px 0; }
+.typing-indicator span { width:7px; height:7px; background:var(--text3); border-radius:50%; animation:bounce 1.2s infinite; }
+.typing-indicator span:nth-child(2){animation-delay:0.2s;}
+.typing-indicator span:nth-child(3){animation-delay:0.4s;}
+@keyframes bounce{0%,60%,100%{transform:none;}30%{transform:translateY(-5px);}}
+.quick-sugg { padding:10px 16px 0; display:flex; flex-wrap:wrap; gap:6px; }
+.sugg { padding:6px 12px; border-radius:100px; border:1px solid var(--border2); background:rgba(124,109,250,0.06); color:var(--accent); font-size:12px; cursor:pointer; transition:all 0.15s; white-space:nowrap; }
+.sugg:hover { background:rgba(124,109,250,0.15); }
+.chat-input-row { padding:12px 16px; border-top:1px solid var(--border); display:flex; gap:10px; align-items:flex-end; }
+.chat-input { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:12px; color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px; padding:11px 14px; outline:none; resize:none; max-height:120px; line-height:1.5; transition:border-color 0.2s; }
+.chat-input:focus { border-color:var(--accent); }
+.chat-input::placeholder { color:var(--text3); }
+.send-btn { width:42px; height:42px; border-radius:12px; background:var(--accent); border:none; color:white; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:opacity 0.2s,transform 0.15s; font-size:18px; }
+.send-btn:hover { opacity:0.85; transform:translateY(-1px); }
+.send-btn:active { transform:scale(0.95); }
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="container">
+  <header>
+    <div class="header-inner">
+      <div class="logo-mark">🏃</div>
+      <div class="logo-text">Sport<span>Coach</span></div>
+      <div class="header-tagline">Échauffement & Récupération<br>intelligent</div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('warmup',this)">⚡ Échauffement</button>
+    <button class="nav-tab" onclick="showPage('chat',this)">💬 Parler de ma blessure</button>
+  </nav>
+
+  <!-- PAGE ÉCHAUFFEMENT -->
+  <div class="page active" id="page-warmup">
+    <div class="wizard" id="wizard-form">
+      <div class="step-card">
+        <div class="step-header"><div class="step-num">1</div><div class="step-title">Quel sport pratiques-tu ?</div></div>
+        <div class="chips-grid" id="sport-chips">
+          <div class="chip" data-val="football">⚽ Football</div>
+          <div class="chip" data-val="basketball">🏀 Basketball</div>
+          <div class="chip" data-val="tennis">🎾 Tennis</div>
+          <div class="chip" data-val="course à pied">🏃 Course</div>
+          <div class="chip" data-val="natation">🏊 Natation</div>
+          <div class="chip" data-val="musculation">💪 Musculation</div>
+          <div class="chip" data-val="cyclisme">🚴 Cyclisme</div>
+          <div class="chip" data-val="yoga">🧘 Yoga</div>
+          <div class="chip" data-val="arts martiaux">🥋 Arts martiaux</div>
+          <div class="chip" data-val="volleyball">🏐 Volleyball</div>
+          <div class="chip" data-val="padel">🎯 Padel</div>
+          <div class="chip" data-val="escalade">🧗 Escalade</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-header"><div class="step-num">2</div><div class="step-title">Ton profil</div></div>
+        <div class="profile-row">
+          <div class="field-group">
+            <label>Ton âge</label>
+            <input type="number" id="age" placeholder="ex : 25" min="8" max="90">
+          </div>
+          <div class="field-group">
+            <label>Niveau</label>
+            <div class="chips-grid" id="niveau-chips" style="margin-top:4px;">
+              <div class="chip" data-val="débutant">Débutant</div>
+              <div class="chip" data-val="intermédiaire">Intermédiaire</div>
+              <div class="chip" data-val="avancé">Avancé</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-header"><div class="step-num">3</div><div class="step-title">As-tu une blessure ou douleur ?</div></div>
+        <div class="sw-row">
+          <label class="sw"><input type="checkbox" id="inj-toggle" onchange="document.getElementById('inj-detail').classList.toggle('show',this.checked)"><span class="sw-track"></span></label>
+          <span class="sw-label">Oui, j'ai une douleur / blessure</span>
+        </div>
+        <div class="inj-detail" id="inj-detail">
+          <div class="field-group">
+            <label>Décris ta blessure</label>
+            <input type="text" id="inj-desc" placeholder="ex : douleur genou gauche, tendinite épaule droite...">
+          </div>
+        </div>
+      </div>
+      <button class="generate-btn" onclick="generateWarmup()">⚡ Générer mon échauffement personnalisé</button>
+    </div>
+    <div id="result-area" style="display:none;"></div>
+  </div>
+
+  <!-- PAGE CHAT -->
+  <div class="page" id="page-chat">
+    <div class="chat-wrapper">
+      <div class="chat-top">
+        <div class="coach-avatar">🏥</div>
+        <div>
+          <div class="coach-name">Coach Santé</div>
+          <div class="coach-status"><span class="status-dot"></span> En ligne</div>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg coach">
+          <div class="msg-av">🏥</div>
+          <div>
+            <div class="msg-bubble">Bonjour ! Je suis ton coach santé sportif. 💪<br><br>Tu peux me parler librement de ta blessure, d'une douleur, ou de ce que tu ressens. Je suis là pour t'aider à récupérer et éviter d'aggraver les choses.<br><br>Dis-moi : <strong>où as-tu mal ?</strong> Et depuis quand ?</div>
+            <div class="msg-time">maintenant</div>
+          </div>
+        </div>
+      </div>
+      <div class="quick-sugg" id="quick-sugg">
+        <div class="sugg" onclick="useSugg(this)">J'ai mal au genou</div>
+        <div class="sugg" onclick="useSugg(this)">Douleur dans le dos</div>
+        <div class="sugg" onclick="useSugg(this)">Claquage à la cuisse</div>
+        <div class="sugg" onclick="useSugg(this)">Tendinite épaule</div>
+        <div class="sugg" onclick="useSugg(this)">Cheville tordue</div>
+        <div class="sugg" onclick="useSugg(this)">Comment récupérer vite ?</div>
+      </div>
+      <div class="chat-input-row">
+        <textarea class="chat-input" id="chat-input" placeholder="Décris ta douleur ou pose ta question..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+        <button class="send-btn" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DONNÉES ÉCHAUFFEMENT =====
+const WARMUP_DATA = {
+  general: {
+    debutant: [
+      {nom:"Marche rapide", duree:"2 min", desc:"Augmente progressivement le rythme cardiaque. Bras actifs."},
+      {nom:"Rotations des épaules", duree:"30 sec", desc:"Cercles vers l'avant puis vers l'arrière, amplitude maximale."},
+      {nom:"Rotations du bassin", duree:"30 sec", desc:"Mains sur les hanches, grands cercles dans les deux sens."},
+      {nom:"Flexions genoux légers", duree:"1 min", desc:"Descend à mi-hauteur, dos droit, talons au sol."},
+      {nom:"Montées genoux sur place", duree:"1 min", desc:"Ramène chaque genou à hauteur de hanche alternativement."}
+    ],
+    intermediaire: [
+      {nom:"Footing léger", duree:"3 min", desc:"Allure conversationnelle pour activer le système cardio."},
+      {nom:"Cercles bras complets", duree:"1 min", desc:"Rotation complète des deux bras simultanément puis alternés."},
+      {nom:"Hip circles", duree:"1 min", desc:"Grand cercle du bassin, poids sur une jambe puis l'autre."},
+      {nom:"Jumping jacks", duree:"1 min 30", desc:"Écartement des jambes et levée des bras simultanés. Rythme régulier."},
+      {nom:"Trottinement talon-fesse", duree:"1 min", desc:"Ramène le talon vers la fesse à chaque foulée. Dos droit."}
+    ],
+    avancé: [
+      {nom:"Footing activé", duree:"5 min", desc:"Footing à 60% de FCmax avec changements de rythme toutes les 30 sec."},
+      {nom:"Inchworm", duree:"1 min", desc:"Descend les mains au sol, marche en pompe, revient debout. Chaîne postérieure."},
+      {nom:"World's greatest stretch", duree:"2 min", desc:"Fente avant + rotation thoracique + appui sol. Alterne côtés."},
+      {nom:"High knees dynamiques", duree:"1 min", desc:"Genoux à hauteur de bassin, bras en opposition, cadence élevée."},
+      {nom:"Carioca", duree:"1 min", desc:"Pas croisés latéraux en alternant devant/derrière. Hanches mobiles."}
+    ]
+  },
+  sports: {
+    football: {
+      debutant:[
+        {nom:"Conduite de balle lente", duree:"2 min", desc:"Dribble à faible allure, alternance pied droit/gauche."},
+        {nom:"Passes courtes à 2", duree:"2 min", desc:"Passes à 3-4 mètres, intérieur du pied, contrôle orienté."},
+        {nom:"Slalom de cônes", duree:"2 min", desc:"Slalom lent entre 5 cônes espacés de 1m. Technique avant vitesse."},
+        {nom:"Frappes légères au but", duree:"2 min", desc:"Frappes d'appui à 10m, focus sur la précision."}
+      ],
+      intermediaire:[
+        {nom:"Jongles", duree:"2 min", desc:"Jonglage cuisses/pieds. Maintenir le contrôle du ballon."},
+        {nom:"Passes en triangle", duree:"3 min", desc:"Passes à 1 touche puis 2 touches, déplacements."},
+        {nom:"Sprints courts 10m", duree:"2 min", desc:"4×10m à 70%, récupération active entre chaque."},
+        {nom:"Tête légère", duree:"1 min", desc:"Jeu de tête à faible hauteur, travail du placement."}
+      ],
+      avancé:[
+        {nom:"Rondo 4v2", duree:"5 min", desc:"Possession en cercle, pression sur les deux récupérateurs."},
+        {nom:"Sprints avec balle", duree:"3 min", desc:"Sprint 20m balle au pied, 6 répétitions à 85%."},
+        {nom:"Frappes de volée", duree:"3 min", desc:"Frappe en première intention sur centres. Technique."},
+        {nom:"1v1 offensif", duree:"3 min", desc:"Prise d'information, crochet, finition. Alternance côtés."}
+      ]
+    },
+    "course à pied": {
+      debutant:[
+        {nom:"Marche rapide", duree:"3 min", desc:"Bras en mouvement, posture droite, talon-pointe."},
+        {nom:"Montées de genoux lentes", duree:"2 min", desc:"Genou à hauteur de hanche, 60 pas/min."},
+        {nom:"Talons-fesses lents", duree:"2 min", desc:"Talon vers la fesse, hanche avancée, bras actifs."},
+        {nom:"Pas chassés latéraux", duree:"1 min", desc:"30 sec par côté, maintient la souplesse des hanches."}
+      ],
+      intermediaire:[
+        {nom:"Trot très lent", duree:"5 min", desc:"Allure très facile, 50% de la FCmax cible."},
+        {nom:"ABC running — genoux", duree:"2 min", desc:"Montées de genoux rythmées, bras en opposition, 80-90 pas/min."},
+        {nom:"ABC running — mollets", duree:"2 min", desc:"Extension cheville complète, reprise élastique du sol."},
+        {nom:"Accélérations progressives", duree:"3 min", desc:"3×60m : 60%→70%→80%. Technique de foulée."}
+      ],
+      avancé:[
+        {nom:"Footing facile", duree:"8 min", desc:"Zone 1-2. Récupération active avant l'effort principal."},
+        {nom:"Strides", duree:"3 min", desc:"4×100m à allure rapide (90%), 60 sec de récup entre."},
+        {nom:"Flexibilité dynamique", duree:"2 min", desc:"Hip swings, leg circles, ankle rotations enchaînés."},
+        {nom:"Accélérations course", duree:"3 min", desc:"3×80m montée en puissance. Pose du pied sous le centre de masse."}
+      ]
+    },
+    musculation: {
+      debutant:[
+        {nom:"Marche sur place", duree:"2 min", desc:"Active la circulation. Bras levés alternativement."},
+        {nom:"Rotations épaules", duree:"1 min", desc:"Cercles avant et arrière pour lubrifier les articulations."},
+        {nom:"Squats au poids du corps", duree:"2 min", desc:"10 répétitions lentes, genoux dans l'axe des pieds."},
+        {nom:"Pompes genoux au sol", duree:"1 min", desc:"Corps gainé, descente contrôlée, travail pectoraux/triceps."},
+        {nom:"Gainage planche", duree:"30 sec", desc:"Position neutre du dos, abdos serrés, respiration régulière."}
+      ],
+      intermediaire:[
+        {nom:"Jumping jacks", duree:"2 min", desc:"Active les muscles des bras et jambes globalement."},
+        {nom:"Air squats", duree:"2 min", desc:"20 répétitions, profondeur parallèle au sol, dynamiques."},
+        {nom:"Push-ups complets", duree:"2 min", desc:"Corps droit, coudes à 45°, amplitude complète."},
+        {nom:"Hip bridges", duree:"1 min 30", desc:"Pont fessier, 15 reps, contraction en haut 2 sec."},
+        {nom:"Band pull-aparts", duree:"1 min", desc:"Élastique tendu, tirées horizontales. Active les rhomboïdes."}
+      ],
+      avancé:[
+        {nom:"Burpees", duree:"2 min", desc:"Enchaînement pompe → saut. 30 sec travail / 15 sec repos × 3."},
+        {nom:"Squat jump", duree:"2 min", desc:"Descente contrôlée, explosive en montant. 3×8 répétitions."},
+        {nom:"Band face pulls", duree:"1 min 30", desc:"Élastique visage, tirage horizontal, coudes hauts."},
+        {nom:"Dips chaise", duree:"1 min 30", desc:"Activation des triceps et deltoïdes antérieurs."},
+        {nom:"Hollow body hold", duree:"1 min", desc:"Gainage profond, lombaires au sol, jambes tendues."}
+      ]
+    },
+    tennis: {
+      debutant:[
+        {nom:"Shadow swing", duree:"2 min", desc:"Mouvements de coup droit et revers sans raquette, lentement."},
+        {nom:"Mini-tennis", duree:"3 min", desc:"Échanges au filet, demi-court, pour activer les réflexes."},
+        {nom:"Rotations tronc", duree:"1 min", desc:"Mains sur épaules, rotation gauche/droite. Rachis mobile."},
+        {nom:"Fentes avant légères", duree:"2 min", desc:"Simulation de déplacements sur court."}
+      ],
+      intermediaire:[
+        {nom:"Footwork en étoile", duree:"3 min", desc:"Déplacements en étoile depuis le centre, touche les 6 cônes."},
+        {nom:"Échanges de fond de court", duree:"5 min", desc:"Frappes régulières, focus sur la rotation des épaules."},
+        {nom:"Service à mi-puissance", duree:"3 min", desc:"6 services à 50% de puissance, technique avant vitesse."},
+        {nom:"Smash volée", duree:"2 min", desc:"Approche filet + smash. Enchaînement technique."}
+      ],
+      avancé:[
+        {nom:"Footwork explosif", duree:"4 min", desc:"Split step + déplacement explosif sur 4 cônes. 6 séries."},
+        {nom:"Cross court intensif", duree:"5 min", desc:"Échanges croisés alternés, placement et récupération."},
+        {nom:"Service puissance", duree:"3 min", desc:"10 services à 80%. Rotation tronc et extension complète."},
+        {nom:"Contre-pied", duree:"3 min", desc:"Variantes de balles, changements de direction."}
+      ]
+    },
+    natation: {
+      debutant:[
+        {nom:"Rotations épaules", duree:"2 min", desc:"Avant et arrière, amplitude maximale des deux bras."},
+        {nom:"Rotations du cou", duree:"1 min", desc:"Lentes et douces, gauche/droite/haut/bas."},
+        {nom:"Battements de jambes hors eau", duree:"2 min", desc:"Allongé sur le dos, battements crawl, cheville souple."},
+        {nom:"Étirements pectoraux", duree:"1 min", desc:"Bras ouverts en croix, ouvre la cage thoracique."}
+      ],
+      intermediaire:[
+        {nom:"Crawl lent 200m", duree:"5 min", desc:"Technique d'entrée de main, rotation corps, expiration sous l'eau."},
+        {nom:"Dos crawlé 100m", duree:"3 min", desc:"Activation du grand dorsal et des épaules dorsales."},
+        {nom:"Brasse lente 100m", duree:"3 min", desc:"Focus sur la glisse et l'ondulation du corps."},
+        {nom:"Pull-buoy technique", duree:"3 min", desc:"Bras seuls, focus traction et finition du mouvement."}
+      ],
+      avancé:[
+        {nom:"400m mixte", duree:"8 min", desc:"100m de chaque nage enchaînés, allure modérée."},
+        {nom:"Sprints 25m ×4", duree:"4 min", desc:"Départ plongé, 25m à 85%, 45 sec récup entre."},
+        {nom:"Drill catch-up", duree:"3 min", desc:"Bras attend devant avant que l'autre finisse sa traction."},
+        {nom:"Kick fort 100m", duree:"3 min", desc:"Planche, battements puissants, cheville flexible."}
+      ]
+    },
+    cyclisme: {
+      debutant:[
+        {nom:"Pédalage léger", duree:"5 min", desc:"Faible résistance, cadence 60 tr/min, do droit."},
+        {nom:"Rotations épaules", duree:"1 min", desc:"Sur le vélo arrêté ou en roulant doucement."},
+        {nom:"Étirements mollets", duree:"1 min", desc:"Pied à plat, flexion cheville pour activer les mollets."},
+        {nom:"Assouplissement dos", duree:"1 min", desc:"Arrondi du dos puis cambrure légère sur la selle."}
+      ],
+      intermediaire:[
+        {nom:"Rodage 10 min", duree:"10 min", desc:"Zone 1, cadence 80 tr/min, résistance faible."},
+        {nom:"Accélérations cadence", duree:"3 min", desc:"3× accélération 15 sec à haute cadence (110+), récup 45 sec."},
+        {nom:"Single leg drill", duree:"2 min", desc:"Pédalage sur une jambe pour corriger les points morts."},
+        {nom:"Danseuse légère", duree:"2 min", desc:"Sortie de selle douce, 3× 20 sec pour activer les fessiers."}
+      ],
+      avancé:[
+        {nom:"Endurance de base 15 min", duree:"15 min", desc:"Zone 2 stricte. Base aérobie avant l'effort."},
+        {nom:"SFR (force résistance)", duree:"4 min", desc:"4× 1 min grande résistance/basse cadence (50 tr/min), récup 1 min."},
+        {nom:"Accélérations explosives", duree:"4 min", desc:"4× 15 sec sprint plat suivi de 45 sec récup."},
+        {nom:"Exercice position", duree:"2 min", desc:"Dos plat, coudes fléchis, regard horizon. Efficience aéro."}
+      ]
+    },
+    yoga: {
+      debutant:[
+        {nom:"Respiration abdominale", duree:"2 min", desc:"Main sur le ventre, inspire 4 temps, expire 6 temps."},
+        {nom:"Cat-Cow", duree:"2 min", desc:"À 4 pattes, alterne arrondi et cambrure du dos au rythme de la respiration."},
+        {nom:"Child's pose", duree:"1 min 30", desc:"Assis sur les talons, bras étendus, front au sol. Relâchement."},
+        {nom:"Rotations des poignets et chevilles", duree:"1 min", desc:"Cercles complets dans les deux sens pour les articulations distales."}
+      ],
+      intermediaire:[
+        {nom:"Sun salutation A ×3", duree:"5 min", desc:"Enchaînement complet : tadasana → forward fold → planche → cobra → downdog."},
+        {nom:"Warrior I et II", duree:"3 min", desc:"30 sec chaque côté, ancrage du pied arrière, ouverture des hanches."},
+        {nom:"Twisted lunge", duree:"2 min", desc:"Fente avant + rotation thoracique, regard vers le plafond."},
+        {nom:"Pigeon préparatoire", duree:"2 min", desc:"Ouverture des hanches, hanches au sol, respiration vers la tension."}
+      ],
+      avancé:[
+        {nom:"Sun salutation B ×5", duree:"8 min", desc:"Inclut Warrior I et Utkatasana. Enchaînement dynamique."},
+        {nom:"Crow pose préparation", duree:"3 min", desc:"Travail d'équilibre sur les mains, engagement des abdominaux."},
+        {nom:"Wheel (Urdhva Dhanurasana)", duree:"3 min", desc:"3 montées, 30 sec tenue, ouverture thoracique et épaules."},
+        {nom:"Headstand préparation", duree:"3 min", desc:"Triangle tête/mains, montée contrôlée, equilibre."}
+      ]
+    },
+    "arts martiaux": {
+      debutant:[
+        {nom:"Corde à sauter", duree:"3 min", desc:"Saut simple régulier pour activer le système cardiovasculaire."},
+        {nom:"Rotations de cou", duree:"1 min", desc:"Lentes, dans tous les axes. Jamais de cercle complet."},
+        {nom:"Garde de base", duree:"2 min", desc:"Position de garde, pivots, déplacements avant/arrière/côté."},
+        {nom:"Shadow boxing léger", duree:"2 min", desc:"Jabs et directs à mi-vitesse, buste détendu."}
+      ],
+      intermediaire:[
+        {nom:"Corde à sauter rapide", duree:"3 min", desc:"Double saut ou croisés pour activer les réflexes."},
+        {nom:"Shadow boxing", duree:"3 min", desc:"Combinaisons complètes : jabs, croisés, crochets, esquives."},
+        {nom:"Kicks de jab", duree:"2 min", desc:"Coups de pied circulaires à mi-hauteur, alternance gauche/droite."},
+        {nom:"Étirements dynamiques jambes", duree:"2 min", desc:"Balancers de jambes latéraux et avant/arrière, amplitude croissante."}
+      ],
+      avancé:[
+        {nom:"Corde à sauter 5 min", duree:"5 min", desc:"Variations : alternance, croisés, double saut, genou haut."},
+        {nom:"Shadow boxing intensif", duree:"5 min", desc:"Combinaisons longues avec esquives, pivots et projections feintées."},
+        {nom:"Kicks hauts", duree:"3 min", desc:"Roundhouse, side kick, back kick à hauteur de tête. Étirement dynamique."},
+        {nom:"Drill de takedown", duree:"2 min", desc:"Entrée niveau change, double jambes, retour debout. ×10."}
+      ]
+    },
+    volleyball: {
+      debutant:[
+        {nom:"Passe manchettes sur place", duree:"2 min", desc:"Travail des avant-bras, angle des poignets, contact bas du ballon."},
+        {nom:"Passes en l'air", duree:"2 min", desc:"Passe haute à soi-même, yeux au-dessus du front, doigts tendus."},
+        {nom:"Sautillements", duree:"1 min 30", desc:"Petits sauts sur place pour activer les mollets."},
+        {nom:"Rotations épaules", duree:"1 min", desc:"Grande amplitude, sensation dans les coiffes."}
+      ],
+      intermediaire:[
+        {nom:"Service par en dessous", duree:"3 min", desc:"Focus sur la frappe propre et la direction."},
+        {nom:"Réception manchettes à 2", duree:"3 min", desc:"Balles variées à vitesse modérée."},
+        {nom:"Contrattacchi et smash", duree:"3 min", desc:"Approche 3 pas + saut + frappe. Bras bien tendu."},
+        {nom:"Blocs sautés", duree:"2 min", desc:"Sauts répétés au filet, mains au-dessus du filet, atterrissage amorti."}
+      ],
+      avancé:[
+        {nom:"Réception vitesse", duree:"4 min", desc:"Balles variées rapides, lecture de trajectoire, dig."},
+        {nom:"Service flottant", duree:"3 min", desc:"Frappe sèche centre ballon, sans rotation, placement tactique."},
+        {nom:"Quick set drill", duree:"3 min", desc:"Passe rapide à 2 sur courte levée, synchronisation."},
+        {nom:"Blocs + contre-attaque", duree:"3 min", desc:"Enchainement bloc → repositionnement → smash."}
+      ]
+    },
+    padel: {
+      debutant:[
+        {nom:"Échanges de fond", duree:"3 min", desc:"Balles longues, fond de court, travail du rebond mur."},
+        {nom:"Rotations poignets", duree:"1 min", desc:"Souplesse du poignet pour les frappes amorties."},
+        {nom:"Shadow déplacements", duree:"2 min", desc:"Déplacements 4 coins du court, retour au centre."},
+        {nom:"Volées au filet", duree:"2 min", desc:"Volées courtes des deux côtés, raquette face."}
+      ],
+      intermediaire:[
+        {nom:"Vibora technique", duree:"3 min", desc:"Frappes après rebond mur, spin et trajectoire."},
+        {nom:"Échanges croisés", duree:"4 min", desc:"Cross courts alternés, communication avec partenaire."},
+        {nom:"Smash + retrait", duree:"3 min", desc:"Smash en fond de court, repositionnement rapide."},
+        {nom:"Bandeja en exercice", duree:"2 min", desc:"Frappe bandeja × 10 chaque côté, sortie latérale."}
+      ],
+      avancé:[
+        {nom:"Drill tactique 4v4", duree:"5 min", desc:"Scénarios de jeu réels avec repositionnements."},
+        {nom:"Smash par 3", duree:"4 min", desc:"3 smashes consécutifs, déplacement entre chaque."},
+        {nom:"Contres accélérés", duree:"3 min", desc:"Défense mur + accélération croisée."},
+        {nom:"Lobs + volée au retour", duree:"3 min", desc:"Lob défensif → récupération → volée offensive."}
+      ]
+    },
+    escalade: {
+      debutant:[
+        {nom:"Flexions des doigts", duree:"2 min", desc:"Ouvre et ferme les poings lentement, 3 séries."},
+        {nom:"Rotations des poignets", duree:"1 min", desc:"Grands cercles dans les deux sens."},
+        {nom:"Étirements avant-bras", duree:"2 min", desc:"Bras tendu, main vers le haut puis vers le bas."},
+        {nom:"Voie facile à 50%", duree:"5 min", desc:"Grimpe sur une voie très en dessous de ton niveau, focus technique."}
+      ],
+      intermediaire:[
+        {nom:"Fingerboard hangs légers", duree:"3 min", desc:"Suspensions 7 sec / repos 3 sec × 6, prises de 20mm. Pas à froid."},
+        {nom:"Traversée de dévers", duree:"4 min", desc:"Traversée en dévers facile, focus pieds et équilibre."},
+        {nom:"Lock-off exercises", duree:"2 min", desc:"Suspension à un bras, coude à 90°, 5 sec × 4 par côté."},
+        {nom:"Footwork drill", duree:"3 min", desc:"Grimpe les yeux sur les pieds uniquement."}
+      ],
+      avancé:[
+        {nom:"Système board activation", duree:"5 min", desc:"Mouvements isolés sur système, puissance modérée."},
+        {nom:"Campus board léger", duree:"4 min", desc:"Montées 1-2-3 sur grands échelons, pas d'effort max."},
+        {nom:"Boulder facile enchaîné", duree:"5 min", desc:"3 blocs bien en dessous du niveau max, fluidité."},
+        {nom:"Core et gainage", duree:"2 min", desc:"Planche frontale + planche latérale, tronc stable pour le dévers."}
+      ]
+    }
+  },
+  injuries: {
+    genou: {
+      titre:"Douleur au genou",
+      conseils:[
+        {nom:"Repos actif", duree:"24-48h", desc:"Évite la course et les impacts. Marche légère autorisée sans douleur."},
+        {nom:"Glace enveloppée", duree:"15 min × 3/jour", desc:"Jamais de glace directe sur la peau. Sac de glace dans un torchon."},
+        {nom:"Renforcement quadriceps", duree:"2 min", desc:"Contractions isométriques genoux tendu (10×10 sec) : muscle le genou sans le bouger."},
+        {nom:"Élévation et compression", duree:"En soirée", desc:"Jambe surélevée sur un coussin, bandage de compression si gonflement."},
+        {nom:"Étirement ischio-jambiers doux", duree:"1 min chaque côté", desc:"Allongé sur le dos, jambe tendue vers le plafond avec une sangle ou serviette."}
+      ]
+    },
+    epaule: {
+      titre:"Douleur à l'épaule",
+      conseils:[
+        {nom:"Éviter les charges au-dessus de la tête", duree:"Pendant la douleur", desc:"Stop aux développés, pull-ups et lancers jusqu'à disparition de la douleur."},
+        {nom:"Rotations coiffe des rotateurs", duree:"2 min", desc:"Élastique léger, coude au corps, rotation externe 3×15 reps. Active sans forcer."},
+        {nom:"Glace ou chaleur", duree:"15 min", desc:"Glace si récent et inflammatoire (<48h). Chaleur si contracture chronique."},
+        {nom:"Étirement pectoral au mur", duree:"1 min", desc:"Bras tendu à 90° contre le mur, rotation lente du corps. Sensation douce."},
+        {nom:"Band pull-aparts", duree:"2 min", desc:"Élastique devant, tirée horizontale en arrière, coudes légèrement fléchis. 3×15."}
+      ]
+    },
+    dos: {
+      titre:"Douleur au dos",
+      conseils:[
+        {nom:"Marche légère", duree:"20-30 min/jour", desc:"La marche est le meilleur remède. Maintient la mobilité sans impact."},
+        {nom:"Cat-Cow mobilisation", duree:"3 min", desc:"À 4 pattes, alterne arrondi et cambrure 15 fois lentement. Lubrifie les vertèbres."},
+        {nom:"Étirement piriformis", duree:"1 min / côté", desc:"Allongé, cheville sur le genou opposé, tire doucement la cuisse vers toi."},
+        {nom:"Glace ou chaleur", duree:"15 min", desc:"Glace si aigu récent. Chaleur si douleur chronique ou contracture musculaire."},
+        {nom:"Dead bug", duree:"2 min", desc:"Allongé, bras et jambes en l'air, alterne extension bras/jambe opposés. Lombaires au sol."}
+      ]
+    },
+    cheville: {
+      titre:"Douleur à la cheville",
+      conseils:[
+        {nom:"POLICE protocol", duree:"48h", desc:"Protection, charge Optimale (pas zéro), glace, Compression, Élévation."},
+        {nom:"Mobilisation passive", duree:"2 min", desc:"Cercles de cheville assis, amplitude confortable. 20 cercles dans chaque sens."},
+        {nom:"Proprioception plateau", duree:"3 min", desc:"Appui monopodal sur coussin ou plateau instable. 3×30 sec par côté."},
+        {nom:"Renforcement mollet assis", duree:"2 min", desc:"Élévation des talons en position assise, 3×20. Contrôle de la descente."},
+        {nom:"Bande kinésio", duree:"Lors des activités", desc:"Bande athlétic pour compression et soutien proprioceptif lors de la reprise."}
+      ]
+    },
+    cuisse: {
+      titre:"Douleur à la cuisse / claquage",
+      conseils:[
+        {nom:"Stop immédiat de l'effort", duree:"Immédiat", desc:"Toute douleur aiguë pendant l'effort = arrêt. Ne jamais forcer."},
+        {nom:"Glace les 48 premières heures", duree:"15 min × 4/jour", desc:"Réduit l'hématome et l'inflammation. Enveloppé dans un linge."},
+        {nom:"Compression élastique", duree:"En journée", desc:"Bande de contention sur la cuisse, pas trop serrée."},
+        {nom:"Étirements passifs doux J+3", duree:"2 min", desc:"Seulement à partir du 3e jour, sans douleur, allongé, jambe tendue."},
+        {nom:"Reprise progressive J+5", duree:"Variable", desc:"Trot légère 5 min sans douleur avant toute reprise sportive."}
+      ]
+    },
+    poignet: {
+      titre:"Douleur au poignet",
+      conseils:[
+        {nom:"Repos des appuis", duree:"3-5 jours", desc:"Évite pompes, planche et ports de charges lourds."},
+        {nom:"Mobilisation douce", duree:"2 min", desc:"Flexion/extension et latéralité dans l'amplitude sans douleur."},
+        {nom:"Renforcement isométrique", duree:"2 min", desc:"Appui doux sur une table, petites contractions sans mouvement. 10×10 sec."},
+        {nom:"Attelle de nuit", duree:"Nuit", desc:"Maintient le poignet en position neutre pour récupérer."},
+        {nom:"Anti-inflammatoire topique", duree:"2-3 fois/jour", desc:"Gel ibuprofène ou diclofénac appliqué localement si gonflement."}
+      ]
+    },
+    general: {
+      titre:"Douleur / gêne générale",
+      conseils:[
+        {nom:"Écoute ton corps", duree:"Toujours", desc:"Si une douleur persiste plus de 5-7 jours, consulte un médecin ou kiné."},
+        {nom:"Repos actif", duree:"2-3 jours", desc:"Arrêt du sport intense mais maintien d'une activité douce (marche, natation légère)."},
+        {nom:"Hydratation renforcée", duree:"En continu", desc:"2-3L d'eau par jour. Les muscles et tendons récupèrent mieux hydratés."},
+        {nom:"Sommeil réparateur", duree:"8h+", desc:"La majorité de la récupération se fait la nuit. Priorise le sommeil."},
+        {nom:"Gestion de la charge", duree:"Semaine suivante", desc:"Réduis le volume d'entraînement de 40% la semaine après une blessure."}
+      ]
+    }
+  }
+};
+
+// ===== ÉTAT =====
+let selectedSport = '';
+let selectedNiveau = '';
+const chatHistory = [];
+
+// ===== NAVIGATION =====
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== CHIPS =====
+function setupChips(id, cb) {
+  document.getElementById(id).querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.getElementById(id).querySelectorAll('.chip').forEach(x => x.classList.remove('selected'));
+      c.classList.add('selected');
+      if (cb) cb(c.dataset.val);
+    });
+  });
+}
+setupChips('sport-chips', v => { selectedSport = v; });
+setupChips('niveau-chips', v => { selectedNiveau = v; });
+
+// ===== GÉNÉRATION ÉCHAUFFEMENT =====
+function generateWarmup() {
+  if (!selectedSport) return alert('Choisis un sport d\'abord ! 👆');
+  const age = parseInt(document.getElementById('age').value);
+  if (!age || age < 8 || age > 90) return alert('Entre un âge valide (8-90 ans).');
+  if (!selectedNiveau) return alert('Choisis ton niveau !');
+
+  const hasInj = document.getElementById('inj-toggle').checked;
+  const injDesc = hasInj ? document.getElementById('inj-desc').value.trim().toLowerCase() : '';
+
+  const general = WARMUP_DATA.general[selectedNiveau] || WARMUP_DATA.general.intermediaire;
+  const sportData = WARMUP_DATA.sports[selectedSport];
+  const sportExos = sportData ? (sportData[selectedNiveau] || sportData.intermediaire) : null;
+
+  // Adaptations selon l'âge
+  let ageTip = '';
+  if (age < 18) ageTip = 'En tant que jeune sportif, insiste bien sur la mobilité articulaire avant chaque séance.';
+  else if (age > 50) ageTip = 'Après 50 ans, prends le double du temps sur l\'échauffement. Les tendons ont besoin de plus de temps pour se préparer.';
+  else if (age > 35) ageTip = 'Après 35 ans, 10-15 min d\'échauffement complet est indispensable. Ne saute jamais cette étape.';
+  else ageTip = 'Bonne condition générale. Respecte les durées pour maximiser tes performances.';
+
+  // Blessure
+  let injKey = null;
+  if (hasInj && injDesc) {
+    if (injDesc.match(/genou|rotule|ligament|ménisque/)) injKey = 'genou';
+    else if (injDesc.match(/épaule|coiffe|rotateur|acromion/)) injKey = 'epaule';
+    else if (injDesc.match(/dos|lombaire|vertèbre|colonne|hernie/)) injKey = 'dos';
+    else if (injDesc.match(/cheville|entorse|ligament cheville/)) injKey = 'cheville';
+    else if (injDesc.match(/cuisse|ischio|quadriceps|claquage|adducteur/)) injKey = 'cuisse';
+    else if (injDesc.match(/poignet|carpe|tendon poignet/)) injKey = 'poignet';
+    else injKey = 'general';
+  }
+
+  const injData = injKey ? WARMUP_DATA.injuries[injKey] : null;
+
+  // Durée totale
+  const dur = selectedNiveau === 'débutant' ? '10-12 min' : selectedNiveau === 'intermédiaire' ? '15-18 min' : '20-25 min';
+
+  // Rendu
+  document.getElementById('wizard-form').style.display = 'none';
+  const ra = document.getElementById('result-area');
+  ra.style.display = 'block';
+
+  const sportLabel = selectedSport.charAt(0).toUpperCase() + selectedSport.slice(1);
+
+  let html = `<div class="result-header">
+    <div>
+      <div class="result-title">Programme ${sportLabel}</div>
+      <div class="result-meta">${age} ans · Niveau ${selectedNiveau}</div>
+    </div>
+    <div class="duration-badge">⏱ ${dur}</div>
+  </div>
+  <div class="sections-grid">`;
+
+  // Section générale
+  html += renderSection('🔥 Échauffement général', general, '');
+
+  // Section sport
+  if (sportExos) {
+    html += renderSection(`🎯 Activation ${sportLabel}`, sportExos, '');
+  }
+
+  // Section blessure
+  if (injData) {
+    html += renderSection(`💊 ${injData.titre} — conseils`, injData.conseils, 'injury-card');
+  }
+
+  html += `</div>`;
+  html += `<div class="tip-box"><strong>💡 Conseil pour toi :</strong> ${ageTip}</div>`;
+  if (injKey) {
+    html += `<p class="disclaimer-txt">⚠️ Ces conseils sont indicatifs. Pour toute douleur persistante ou aiguë, consulte un médecin ou kinésithérapeute.</p>`;
+  }
+  html += `<button class="reset-btn" onclick="resetWarmup()">↺ Nouveau programme</button>`;
+
+  ra.innerHTML = html;
+}
+
+function renderSection(name, exos, cls) {
+  let html = `<div class="section-card ${cls}"><div class="section-name">${name}</div>`;
+  exos.forEach((ex, i) => {
+    html += `<div class="ex-item">
+      <div class="ex-idx">${i+1}</div>
+      <div>
+        <div class="ex-name">${ex.nom} <span class="ex-dur">${ex.duree}</span></div>
+        <div class="ex-desc">${ex.desc}</div>
+      </div>
+    </div>`;
+  });
+  return html + '</div>';
+}
+
+function resetWarmup() {
+  selectedSport = ''; selectedNiveau = '';
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  document.getElementById('age').value = '';
+  document.getElementById('inj-toggle').checked = false;
+  document.getElementById('inj-detail').classList.remove('show');
+  document.getElementById('inj-desc').value = '';
+  document.getElementById('result-area').style.display = 'none';
+  document.getElementById('wizard-form').style.display = 'flex';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ===== CHAT COACH =====
+const COACH_KNOWLEDGE = {
+  // Mots-clés → réponses
+  genou: [
+    "Le genou est une articulation complexe. D'abord : est-ce que la douleur est survenue suite à un choc, une torsion, ou progressivement ? Ça change beaucoup la prise en charge.",
+    "Pour le genou, la règle POLICE est ton amie : Protection, charge Optimale, Glace (15 min × 3/jour), Compression, Élévation. Tu peux commencer ça aujourd'hui.",
+    "Le renforcement des quadriceps est clé pour protéger le genou. Commence par des contractions isométriques : genou tendu, contracte le muscle 10 secondes, relâche, répète 10 fois. Sans douleur ?"
+  ],
+  epaule: [
+    "L'épaule est l'articulation la plus mobile du corps, donc aussi la plus fragile. La douleur est où exactement — devant, sur le côté, ou derrière l'épaule ?",
+    "Pour l'épaule, évite tout ce qui est au-dessus de la tête tant que la douleur est là : pas de développé-couché, pas de pull-ups. Commence par des rotations externes avec élastique léger.",
+    "La coiffe des rotateurs est souvent en cause. Je te recommande les band pull-aparts : tiens un élastique devant toi, tire horizontalement en arrière, 3×15 répétitions. Doux mais efficace."
+  ],
+  dos: [
+    "Le dos, c'est souvent une contracture musculaire ou un problème de posture. Est-ce que la douleur irradie dans la jambe ? Si oui, c'est important de le dire à un médecin.",
+    "Pour le dos, la marche est le meilleur remède — 20-30 min par jour. Et l'exercice Cat-Cow : à 4 pattes, alterne arrondi et cambrure 15 fois lentement matin et soir.",
+    "La chaleur aide beaucoup pour les contractures du dos (chroniques). La glace pour les douleurs aiguës récentes (moins de 48h). Lequel s'applique à toi ?"
+  ],
+  cheville: [
+    "Entorse de cheville ? Le protocole POLICE : Protection, charge Optimale, glace, Compression, Élévation. Surtout ne pas mettre dans le plâtre sauf si fracture.",
+    "Pour la cheville, l'exercice d'équilibre monopodal est excellent pour la rééducation : tiens-toi sur un pied sur une surface instable (coussin) 30 sec × 3 par côté. Quand tu n'as plus de douleur au repos.",
+    "La cheville se rééduque vite si on ne la laisse pas s'immobiliser. Des petits cercles de cheville assis, 20 dans chaque sens, plusieurs fois par jour dès que la douleur le permet."
+  ],
+  cuisse: [
+    "Claquage ou élongation ? Si la douleur est apparue brutalement pendant un sprint ou un saut, c'est probablement un claquage. Tu as senti un 'clac' ou une brûlure ?",
+    "Pour un claquage : arrêt immédiat du sport, glace 15 min × 4/jour pendant 48h, compression. Pas d'étirement avant 3 jours minimum.",
+    "La reprise après un claquage doit être très progressive : trot léger à J+5, footing à J+10, reprise sportive à J+15-20. Aller trop vite = rechute garantie."
+  ],
+  tendinite: [
+    "La tendinite demande de la patience — les tendons sont très peu vascularisés, donc longs à guérir. C'est où ? Achille, rotulien, épaule ?",
+    "Pour les tendinites, la thérapie excentrique fonctionne très bien : c'est contracter le muscle en allongeant le tendon. Par exemple pour l'Achille : descente lente sur la pointe d'un pied. Je peux te détailler l'exercice si tu veux.",
+    "Le repos total n'est pas la solution pour une tendinite. Il faut charger progressivement le tendon. Mais pas pendant une poussée aiguë. Tu as de la douleur en ce moment même au repos ?"
+  ],
+  récupération: [
+    "La récupération repose sur 3 piliers : sommeil (8h+), nutrition (protéines dans les 2h post-effort) et gestion de la charge (volume d'entraînement).",
+    "Pour récupérer plus vite : froid après l'effort (douche froide ou bain froid 10-15 min), surélève les jambes 10 min, et hydrate-toi bien — 500ml dans l'heure qui suit.",
+    "Le massage et le foam rolling aident à la récupération musculaire. Roule lentement sur les zones douloureuses, 2-3 min par groupe musculaire."
+  ],
+  douleur: [
+    "Dis-moi où tu as mal précisément — genou, dos, épaule, cheville ? Et depuis combien de temps ? Ça m'aide à te donner les bons conseils.",
+    "Est-ce que la douleur est survenue brutalement pendant l'effort, ou elle s'est installée progressivement ?",
+    "Sur une échelle de 1 à 10, combien tu mets à la douleur ? Et est-ce qu'elle est présente au repos ou seulement à l'effort ?"
+  ],
+  échauffement: [
+    "Pour éviter les blessures, l'échauffement doit durer minimum 10 min (débutant) à 20 min (avancé). Tu peux utiliser l'onglet Échauffement de l'app pour un programme personnalisé !",
+    "Un bon échauffement : d'abord général (footing léger, rotations articulaires), puis spécifique à ton sport. Et jamais d'étirements statiques avant l'effort — ça diminue les performances.",
+    "Les étirements statiques (tenir la position) se font APRÈS l'effort pour assouplir. AVANT, on fait des étirements dynamiques (mouvements) pour activer."
+  ],
+  reprise: [
+    "La règle d'or de la reprise sportive : augmente jamais de plus de 10% par semaine ton volume d'entraînement. C'est la règle des 10% — elle prévient 80% des blessures de surmenage.",
+    "Avant de reprendre après une blessure, tu dois pouvoir : marcher sans douleur, puis trottiner, puis courir léger, puis sprinter. Chaque étape sans douleur avant de passer à la suivante.",
+    "Pour la reprise, écoute ton corps à J+1 : si tu as plus mal qu'avant l'entraînement, c'était trop. La douleur musculaire normale (courbature) est ok. La douleur articulaire non."
+  ]
+};
+
+function detectTopic(text) {
+  const t = text.toLowerCase();
+  if (t.match(/genou|rotule|ménisque|ligament croisé/)) return 'genou';
+  if (t.match(/épaule|coiffe|rotateur/)) return 'epaule';
+  if (t.match(/dos|lombaire|vertèbre|colonne|hernie|sciatique/)) return 'dos';
+  if (t.match(/cheville|entorse/)) return 'cheville';
+  if (t.match(/cuisse|claquage|ischio|quadricep|adducteur/)) return 'cuisse';
+  if (t.match(/tendinite|tendon|achille|rotulien/)) return 'tendinite';
+  if (t.match(/récup|récupér|se remettre|guérir vite|moins mal/)) return 'récupération';
+  if (t.match(/reprend|retour|quand je peux/)) return 'reprise';
+  if (t.match(/échauffement|s'échauffer|avant le sport/)) return 'échauffement';
+  if (t.match(/mal|douleur|bobo|blessure|blessé|gêne/)) return 'douleur';
+  return null;
+}
+
+function getCoachReply(userText) {
+  const topic = detectTopic(userText);
+
+  if (topic && COACH_KNOWLEDGE[topic]) {
+    const replies = COACH_KNOWLEDGE[topic];
+    // Cherche une réponse pas encore donnée
+    const usedIdxKey = 'used_' + topic;
+    if (!getCoachReply[usedIdxKey]) getCoachReply[usedIdxKey] = 0;
+    const idx = getCoachReply[usedIdxKey] % replies.length;
+    getCoachReply[usedIdxKey]++;
+    return replies[idx];
+  }
+
+  // Réponses génériques contextuelles
+  const t = userText.toLowerCase();
+  if (t.match(/bonjour|salut|coucou|hello/)) return "Bonjour ! Dis-moi, où est-ce que tu as mal ? Je suis là pour t'aider à récupérer et reprendre le sport dans les meilleures conditions. 💪";
+  if (t.match(/merci/)) return "Avec plaisir ! N'hésite pas si tu as d'autres questions. Et souviens-toi : si la douleur persiste plus d'une semaine, consulte un médecin ou kiné. 🙏";
+  if (t.match(/oui|exact|c'est ça|effectivement/)) return "Ok, bien noté. Est-ce que tu peux me préciser l'intensité de la douleur sur 10 ? Et est-ce que tu as essayé de la glace ou du repos depuis que c'est apparu ?";
+  if (t.match(/non|pas vraiment|pas encore/)) return "D'accord. Pour mieux t'aider, dis-moi : depuis combien de temps tu as cette gêne, et est-ce qu'elle empire avec l'activité physique ?";
+  if (t.match(/\d+ (jours?|semaines?|mois)/)) return "Ça fait déjà un moment ! Pour une douleur qui dure plus d'une semaine après du repos, je te recommande vraiment de consulter un kinésithérapeute. En attendant, continue avec les exercices doux sans forcer.";
+
+  return "Pour te donner le bon conseil, j'ai besoin d'un peu plus d'infos. Dis-moi : c'est quelle zone du corps, et la douleur est apparue comment — brutalement ou progressivement ?";
+}
+
+function getTime() {
+  return new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+}
+
+function addMsg(role, text) {
+  const c = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  const av = role === 'coach' ? '🏥' : '👤';
+  const align = role === 'user' ? 'right' : 'left';
+  d.innerHTML = `<div class="msg-av">${av}</div><div><div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div><div class="msg-time" style="text-align:${align}">${getTime()}</div></div>`;
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+
+function showTyping() {
+  const c = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'msg coach'; d.id = 'typing';
+  d.innerHTML = `<div class="msg-av">🏥</div><div><div class="msg-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div></div>`;
+  c.appendChild(d); c.scrollTop = c.scrollHeight;
+}
+
+function useSugg(el) {
+  document.getElementById('chat-input').value = el.textContent;
+  document.getElementById('quick-sugg').style.display = 'none';
+  sendChat();
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  document.getElementById('quick-sugg').style.display = 'none';
+  input.value = '';
+  input.style.height = 'auto';
+  addMsg('user', text);
+  showTyping();
+  // Délai réaliste pour simuler la réflexion
+  const delay = 800 + Math.random() * 800;
+  setTimeout(() => {
+    const t = document.getElementById('typing');
+    if (t) t.remove();
+    const reply = getCoachReply(text);
+    addMsg('coach', reply);
+  }, delay);
+}
+
+document.getElementById('chat-input').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+</script>
+</body>
+</html>
