@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SportCoach — Échauffement & Récupération</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --surface3: #22223a;
+  --accent: #7c6dfa;
+  --accent2: #fa6d8a;
+  --accent3: #6dfabc;
+  --text: #f0eff8;
+  --text2: #9896b0;
+  --text3: #5a5870;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(124,109,250,0.3);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(124,109,250,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,109,250,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Glow orbs */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.18;
+}
+.orb1 { width: 500px; height: 500px; background: var(--accent); top: -200px; left: -100px; }
+.orb2 { width: 400px; height: 400px; background: var(--accent2); bottom: -150px; right: -100px; }
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 20px;
+  position: relative;
+  z-index: 1;
+}
+
+/* HEADER */
+header {
+  padding: 28px 0 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.logo-mark {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.logo-text span { color: var(--accent); }
+.header-tagline {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text3);
+  text-align: right;
+  line-height: 1.4;
+}
+
+/* NAV TABS */
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 5px;
+  margin-bottom: 36px;
+}
+.nav-tab {
+  flex: 1;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+}
+.nav-tab:hover { color: var(--text); background: var(--surface2); }
+.nav-tab.active {
+  background: var(--accent);
+  color: white;
+}
+.nav-tab svg { width: 16px; height: 16px; }
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ===== WARMUP PAGE ===== */
+.wizard { display: flex; flex-direction: column; gap: 28px; }
+
+.step-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: border-color 0.3s;
+}
+.step-card.active-card { border-color: var(--border2); }
+
+.step-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 18px;
+}
+.step-num {
+  width: 28px; height: 28px;
+  background: var(--surface3);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.step-num.done { background: var(--accent); color: white; }
+.step-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Sport chips */
+.chips-grid {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 16px;
+}
+.chip {
+  padding: 8px 16px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.chip:hover { border-color: var(--accent); color: var(--text); }
+.chip.selected {
+  background: rgba(124,109,250,0.15);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Profile row */
+.profile-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 500px) { .profile-row { grid-template-columns: 1fr; } }
+
+.field-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+input[type="number"], input[type="text"], textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+input[type="number"]:focus, input[type="text"]:focus, textarea:focus {
+  border-color: var(--accent);
+}
+input[type="number"]::placeholder, input[type="text"]::placeholder, textarea::placeholder {
+  color: var(--text3);
+}
+
+/* Toggle */
+.injury-toggle-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 12px;
+}
+.sw { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+.sw input { opacity: 0; width: 0; height: 0; }
+.sw-track {
+  position: absolute; inset: 0;
+  background: var(--surface3);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.sw-track:before {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  left: 3px; top: 3px;
+  background: var(--text2);
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+.sw input:checked + .sw-track { background: rgba(124,109,250,0.3); }
+.sw input:checked + .sw-track:before { transform: translateX(20px); background: var(--accent); }
+.sw-label { font-size: 14px; color: var(--text2); }
+
+.injury-detail { display: none; }
+.injury-detail.show { display: block; animation: fadeIn 0.2s ease; }
+
+/* Generate button */
+.generate-btn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, var(--accent), #9c8dff);
+  border: none;
+  border-radius: var(--radius);
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: opacity 0.2s, transform 0.15s;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.generate-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.generate-btn:active { transform: scale(0.98); }
+
+/* Result */
+#result-area { margin-top: 0; }
+.result-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px;
+}
+.result-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+}
+.result-meta {
+  font-size: 13px;
+  color: var(--text3);
+  margin-top: 3px;
+}
+.duration-badge {
+  margin-left: auto;
+  padding: 6px 14px;
+  background: rgba(124,109,250,0.15);
+  border: 1px solid var(--border2);
+  border-radius: 100px;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.section-card.injury-card { border-color: rgba(250,109,138,0.3); }
+.section-card.recovery-card { border-color: rgba(109,250,188,0.3); }
+.section-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.ex-item {
+  display: flex; gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ex-item:last-child { border-bottom: none; }
+.ex-idx {
+  width: 22px; height: 22px;
+  background: var(--surface3);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.ex-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.ex-dur { font-size: 11px; color: var(--accent); margin-top: 1px; }
+.ex-desc { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+
+.tip-box {
+  background: rgba(109,250,188,0.07);
+  border: 1px solid rgba(109,250,188,0.2);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+.tip-box strong { color: var(--accent3); }
+
+.disclaimer-txt {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+.reset-btn {
+  margin-top: 20px;
+  padding: 10px 22px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Loading */
+.loading-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+.pulse-ring {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  border-top-color: transparent;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-state p { color: var(--text2); font-size: 14px; }
+
+/* ===== CHAT PAGE ===== */
+.chat-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 240px);
+  min-height: 500px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.chat-top {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.coach-avatar {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.coach-info .name {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+.coach-info .status {
+  font-size: 12px; color: var(--accent3);
+  display: flex; align-items: center; gap: 5px;
+}
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent3);
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-behavior: smooth;
+}
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-track { background: transparent; }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 4px; }
+
+.msg {
+  display: flex;
+  gap: 10px;
+  max-width: 80%;
+  animation: msgIn 0.2s ease;
+}
+@keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.msg.user { flex-direction: row-reverse; align-self: flex-end; }
+.msg.coach { align-self: flex-start; }
+
+.msg-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.msg.coach .msg-avatar {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+.msg.user .msg-avatar {
+  background: var(--surface3);
+}
+
+.msg-bubble {
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.msg.coach .msg-bubble {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+  color: var(--text);
+}
+.msg.user .msg-bubble {
+  background: rgba(124,109,250,0.2);
+  border: 1px solid var(--border2);
+  border-bottom-right-radius: 4px;
+  color: var(--text);
+}
+.msg-time {
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 5px;
+  text-align: right;
+}
+.msg.coach .msg-time { text-align: left; }
+
+/* Typing indicator */
+.typing-indicator { display: flex; gap: 4px; padding: 4px 0; }
+.typing-indicator span {
+  width: 7px; height: 7px;
+  background: var(--text3);
+  border-radius: 50%;
+  animation: bounce 1.2s infinite;
+}
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,60%,100% { transform: none; } 30% { transform: translateY(-5px); } }
+
+/* Quick suggestions */
+.quick-suggestions {
+  padding: 10px 20px 0;
+  display: flex; flex-wrap: wrap; gap: 6px;
+}
+.suggestion {
+  padding: 6px 12px;
+  border-radius: 100px;
+  border: 1px solid var(--border2);
+  background: rgba(124,109,250,0.06);
+  color: var(--accent);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.suggestion:hover { background: rgba(124,109,250,0.15); }
+
+.chat-input-row {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 10px; align-items: flex-end;
+}
+.chat-input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  padding: 11px 14px;
+  outline: none;
+  resize: none;
+  max-height: 120px;
+  line-height: 1.5;
+  transition: border-color 0.2s;
+}
+.chat-input:focus { border-color: var(--accent); }
+.chat-input::placeholder { color: var(--text3); }
+
+.send-btn {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: var(--accent);
+  border: none;
+  color: white;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: opacity 0.2s, transform 0.15s;
+}
+.send-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+.send-btn:active { transform: scale(0.95); }
+.send-btn svg { width: 18px; height: 18px; }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="container">
+  <header>
+    <div class="header-inner">
+      <div class="logo-mark">🏃</div>
+      <div class="logo-text">Sport<span>Coach</span></div>
+      <div class="header-tagline">Échauffement & Récupération<br>assistés par IA</div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('warmup', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Échauffement
+    </button>
+    <button class="nav-tab" onclick="showPage('chat', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Parler de ma blessure
+    </button>
+  </nav>
+
+  <!-- PAGE ÉCHAUFFEMENT -->
+  <div class="page active" id="page-warmup">
+    <div class="wizard" id="wizard-form">
+
+      <!-- Step 1 : Sport -->
+      <div class="step-card active-card">
+        <div class="step-header">
+          <div class="step-num" id="sn1">1</div>
+          <div class="step-title">Quel sport pratiques-tu ?</div>
+        </div>
+        <div class="chips-grid" id="sport-chips">
+          <div class="chip" data-val="football">⚽ Football</div>
+          <div class="chip" data-val="basketball">🏀 Basketball</div>
+          <div class="chip" data-val="tennis">🎾 Tennis</div>
+          <div class="chip" data-val="course à pied">🏃 Course</div>
+          <div class="chip" data-val="natation">🏊 Natation</div>
+          <div class="chip" data-val="musculation">💪 Musculation</div>
+          <div class="chip" data-val="cyclisme">🚴 Cyclisme</div>
+          <div class="chip" data-val="yoga">🧘 Yoga</div>
+          <div class="chip" data-val="arts martiaux">🥋 Arts martiaux</div>
+          <div class="chip" data-val="volleyball">🏐 Volleyball</div>
+          <div class="chip" data-val="padel">🎯 Padel</div>
+          <div class="chip" data-val="escalade">🧗 Escalade</div>
+        </div>
+        <div class="field-group" id="sport-other-field" style="display:none; margin-top:8px;">
+          <label>Précise ton sport</label>
+          <input type="text" id="sport-other-input" placeholder="ex : handball, boxe...">
+        </div>
+      </div>
+
+      <!-- Step 2 : Profil -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num" id="sn2">2</div>
+          <div class="step-title">Ton profil</div>
+        </div>
+        <div class="profile-row">
+          <div class="field-group">
+            <label>Ton âge</label>
+            <input type="number" id="age" placeholder="ex : 25" min="8" max="90">
+          </div>
+          <div class="field-group">
+            <label>Niveau</label>
+            <div class="chips-grid" id="niveau-chips" style="margin-top:4px; margin-bottom:0;">
+              <div class="chip" data-val="débutant">Débutant</div>
+              <div class="chip" data-val="intermédiaire">Inter.</div>
+              <div class="chip" data-val="avancé">Avancé</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 : Blessure -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num" id="sn3">3</div>
+          <div class="step-title">As-tu une blessure ou douleur ?</div>
+        </div>
+        <div class="injury-toggle-row">
+          <label class="sw">
+            <input type="checkbox" id="inj-toggle" onchange="document.getElementById('inj-detail').classList.toggle('show', this.checked)">
+            <span class="sw-track"></span>
+          </label>
+          <span class="sw-label">Oui, j'ai une douleur / blessure</span>
+        </div>
+        <div class="injury-detail" id="inj-detail">
+          <div class="field-group">
+            <label>Décris ta blessure</label>
+            <input type="text" id="inj-desc" placeholder="ex : douleur genou gauche, tendinite épaule...">
+          </div>
+        </div>
+      </div>
+
+      <button class="generate-btn" onclick="generateWarmup()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Générer mon échauffement personnalisé
+      </button>
+    </div>
+
+    <!-- Result -->
+    <div id="result-area" style="display:none;"></div>
+  </div>
+
+  <!-- PAGE CHAT -->
+  <div class="page" id="page-chat">
+    <div class="chat-wrapper">
+      <div class="chat-top">
+        <div class="coach-avatar">🏥</div>
+        <div class="coach-info">
+          <div class="name">Coach Santé</div>
+          <div class="status"><span class="status-dot"></span> En ligne — disponible</div>
+        </div>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg coach">
+          <div class="msg-avatar">🏥</div>
+          <div>
+            <div class="msg-bubble">
+              Bonjour ! Je suis ton coach santé. Tu peux me parler librement de ta blessure, d'une douleur, ou de ce que tu ressens physiquement. Je suis là pour t'aider et te conseiller. 💪<br><br>
+              Où as-tu mal ? Depuis quand ? N'hésite pas à être précis.
+            </div>
+            <div class="msg-time">maintenant</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-suggestions" id="quick-suggestions">
+        <div class="suggestion" onclick="sendSuggestion(this)">J'ai mal au genou</div>
+        <div class="suggestion" onclick="sendSuggestion(this)">Douleur au dos depuis 2 jours</div>
+        <div class="suggestion" onclick="sendSuggestion(this)">Claquage à la cuisse</div>
+        <div class="suggestion" onclick="sendSuggestion(this)">Tendinite à l'épaule</div>
+        <div class="suggestion" onclick="sendSuggestion(this)">Comment récupérer vite ?</div>
+      </div>
+
+      <div class="chat-input-row">
+        <textarea class="chat-input" id="chat-input" placeholder="Décris ta douleur ou pose ta question..." rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"></textarea>
+        <button class="send-btn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+let selectedSport = '';
+let selectedNiveau = '';
+const chatHistory = [];
+
+// ============ NAVIGATION ============
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ============ CHIPS ============
+function setupChips(id, onSelect) {
+  document.getElementById(id).querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.getElementById(id).querySelectorAll('.chip').forEach(x => x.classList.remove('selected'));
+      c.classList.add('selected');
+      if (onSelect) onSelect(c.dataset.val);
+    });
+  });
+}
+setupChips('sport-chips', val => {
+  selectedSport = val;
+});
+setupChips('niveau-chips', val => { selectedNiveau = val; });
+
+// ============ WARMUP GENERATION ============
+async function generateWarmup() {
+  const age = document.getElementById('age').value;
+  if (!selectedSport) return alert('Sélectionne un sport.');
+  if (!age || age < 8 || age > 90) return alert('Entre un âge valide.');
+  if (!selectedNiveau) return alert('Choisis ton niveau.');
+
+  const hasInj = document.getElementById('inj-toggle').checked;
+  const injDesc = hasInj ? document.getElementById('inj-desc').value.trim() : '';
+
+  document.getElementById('wizard-form').style.display = 'none';
+  const ra = document.getElementById('result-area');
+  ra.style.display = 'block';
+  ra.innerHTML = `<div class="loading-state">
+    <div class="pulse-ring"></div>
+    <p>Génération de ton programme personnalisé...</p>
+  </div>`;
+
+  const injPart = hasInj ? `L'utilisateur a une blessure/douleur : ${injDesc || 'non précisée'}. Ajoute une section "Soigner la blessure" avec 4 conseils de récupération.` : '';
+
+  const prompt = `Tu es un coach sportif expert en préparation physique. Génère un programme d'échauffement COMPLET et DÉTAILLÉ pour :
+- Sport : ${selectedSport}
+- Âge : ${age} ans
+- Niveau : ${selectedNiveau}
+${injPart}
+
+Réponds UNIQUEMENT en JSON valide (aucun markdown, aucun backtick), avec cette structure :
+{
+  "titre": "...",
+  "duree_totale": "...",
+  "sections": [
+    {
+      "nom": "Échauffement général",
+      "emoji": "🔥",
+      "type": "general",
+      "exercices": [
+        {"nom": "...", "duree": "...", "description": "..."}
+      ]
+    },
+    {
+      "nom": "Activation spécifique ${selectedSport}",
+      "emoji": "🎯",
+      "type": "specific",
+      "exercices": [...]
+    }
+    ${hasInj ? ',{"nom":"Récupération blessure","emoji":"💊","type":"injury","exercices":[...]}' : ''}
+  ],
+  "conseil_final": "..."
+}
+Donne 4-5 exercices par section. Sois très précis et pratique.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    const raw = data.content.map(i => i.text || '').join('').replace(/```json|```/g, '').trim();
+    renderResult(JSON.parse(raw), age, hasInj);
+  } catch (e) {
+    ra.innerHTML = `<p style="color:var(--accent2); padding:2rem 0; font-size:14px;">❌ Une erreur est survenue. Réessaie !</p>
+    <button class="reset-btn" onclick="resetWarmup()">↺ Recommencer</button>`;
+  }
+}
+
+function renderResult(data, age, hasInj) {
+  const ra = document.getElementById('result-area');
+  let html = `
+    <div class="result-header">
+      <div>
+        <div class="result-title">${data.titre}</div>
+        <div class="result-meta">${selectedSport} · ${age} ans · ${selectedNiveau}</div>
+      </div>
+      <div class="duration-badge">⏱ ${data.duree_totale}</div>
+    </div>
+    <div class="sections-grid">`;
+
+  for (const s of data.sections) {
+    const cls = s.type === 'injury' ? 'injury-card' : s.type === 'recovery' ? 'recovery-card' : '';
+    html += `<div class="section-card ${cls}">
+      <div class="section-name">${s.emoji} ${s.nom}</div>`;
+    s.exercices.forEach((ex, i) => {
+      html += `<div class="ex-item">
+        <div class="ex-idx">${i + 1}</div>
+        <div>
+          <div class="ex-name">${ex.nom} <span class="ex-dur">${ex.duree}</span></div>
+          <div class="ex-desc">${ex.description}</div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `</div>`;
+
+  if (data.conseil_final) {
+    html += `<div class="tip-box"><strong>💡 Conseil :</strong> ${data.conseil_final}</div>`;
+  }
+  html += `<p class="disclaimer-txt">⚠️ Ce programme est indicatif. En cas de douleur persistante, consulte un médecin ou kinésithérapeute.</p>
+  <button class="reset-btn" onclick="resetWarmup()">↺ Nouveau programme</button>`;
+
+  ra.innerHTML = html;
+}
+
+function resetWarmup() {
+  selectedSport = ''; selectedNiveau = '';
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  document.getElementById('age').value = '';
+  document.getElementById('inj-toggle').checked = false;
+  document.getElementById('inj-detail').classList.remove('show');
+  document.getElementById('inj-desc').value = '';
+  document.getElementById('result-area').style.display = 'none';
+  document.getElementById('wizard-form').style.display = 'flex';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============ CHAT ============
+function getTime() {
+  return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function appendMessage(role, text) {
+  const container = document.getElementById('chat-messages');
+  const isCoach = role === 'coach';
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = `
+    <div class="msg-avatar">${isCoach ? '🏥' : '👤'}</div>
+    <div>
+      <div class="msg-bubble">${text.replace(/\n/g, '<br>')}</div>
+      <div class="msg-time">${getTime()}</div>
+    </div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg coach';
+  div.id = 'typing-msg';
+  div.innerHTML = `
+    <div class="msg-avatar">🏥</div>
+    <div><div class="msg-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-msg');
+  if (t) t.remove();
+}
+
+function sendSuggestion(el) {
+  document.getElementById('chat-input').value = el.textContent;
+  document.getElementById('quick-suggestions').style.display = 'none';
+  sendMessage();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  document.getElementById('quick-suggestions').style.display = 'none';
+  input.value = '';
+  input.style.height = 'auto';
+
+  appendMessage('user', text);
+  chatHistory.push({ role: 'user', content: text });
+
+  showTyping();
+
+  const systemPrompt = `Tu es un coach santé sportif expert, bienveillant et précis. Tu conseilles sur les blessures sportives, la récupération, la prévention et la rééducation. Tu réponds en français, de manière naturelle et conversationnelle, comme dans un vrai échange. Tu poses des questions pour mieux comprendre la situation. Tu recommandes de consulter un médecin pour les cas sérieux. Tes réponses font 2-4 phrases maximum par échange, sauf si on te demande plus de détails.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: chatHistory
+      })
+    });
+    const data = await resp.json();
+    const reply = data.content.map(i => i.text || '').join('').trim();
+    chatHistory.push({ role: 'assistant', content: reply });
+    removeTyping();
+    appendMessage('coach', reply);
+  } catch (e) {
+    removeTyping();
+    appendMessage('coach', 'Désolé, une erreur est survenue. Réessaie dans quelques instants.');
+  }
+}
+
+// Auto-resize textarea
+document.getElementById('chat-input').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+</script>
+</body>
+</html>
